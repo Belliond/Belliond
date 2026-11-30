@@ -3700,6 +3700,14 @@
       "level": 0,
       "id": "contribution-day-component-0-52",
       "count": 0
+    },
+    {
+      "date": "2026-11-30",
+      "dow": 1,
+      "week": 52,
+      "level": 0,
+      "id": "contribution-day-component-1-52",
+      "count": 0
     }
   ]
 }
