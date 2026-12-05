@@ -773,10 +773,10 @@
       7,
       6,
       0,
-      23
+      35
     ]
   ],
-  "total": 271,
+  "total": 283,
   "active": 30,
   "best": 6,
   "cur": 6,
@@ -3747,7 +3747,7 @@
       "week": 52,
       "level": 4,
       "id": "contribution-day-component-6-52",
-      "count": 23
+      "count": 35
     }
   ]
 }
