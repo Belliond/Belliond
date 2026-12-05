@@ -386,7 +386,7 @@
       2,
       2,
       0,
-      1
+      4
     ]
   ],
   "counts": [
@@ -773,10 +773,10 @@
       7,
       6,
       0,
-      3
+      23
     ]
   ],
-  "total": 251,
+  "total": 271,
   "active": 30,
   "best": 6,
   "cur": 6,
@@ -3745,9 +3745,9 @@
       "date": "2026-12-05",
       "dow": 6,
       "week": 52,
-      "level": 1,
+      "level": 4,
       "id": "contribution-day-component-6-52",
-      "count": 3
+      "count": 23
     }
   ]
 }
