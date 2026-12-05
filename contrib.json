@@ -386,7 +386,7 @@
       2,
       2,
       0,
-      0
+      1
     ]
   ],
   "counts": [
@@ -773,13 +773,13 @@
       7,
       6,
       0,
-      0
+      3
     ]
   ],
-  "total": 248,
-  "active": 29,
+  "total": 251,
+  "active": 30,
   "best": 6,
-  "cur": 5,
+  "cur": 6,
   "cells": [
     {
       "date": "2025-11-30",
@@ -3740,6 +3740,14 @@
       "level": 2,
       "id": "contribution-day-component-5-52",
       "count": 6
+    },
+    {
+      "date": "2026-12-05",
+      "dow": 6,
+      "week": 52,
+      "level": 1,
+      "id": "contribution-day-component-6-52",
+      "count": 3
     }
   ]
 }
