@@ -94,10 +94,10 @@ const LAST = `${String(lastDate.getUTCDate()).padStart(2, "0")} ${MONTHS[lastDat
 
 /* ─────────────────────── ISI PANE 1 (zsh) ─────────────────────── */
 const CMDS = [
-  { cmd: "whoami", out: "krisna d. cristian", kind: "name" },
-  { cmd: "cat focus.txt", out: "web · ai · security", kind: "text" },
-  { cmd: "git log -1", out: "building in public · 2025", kind: "text" },
-  { cmd: "cat status.txt", out: "open to collaborate", kind: "text" },
+  { cmd: "whoami", out: "krisna d. cristian", kind: "name", typo: { at: 4, ch: "n" } },
+  { cmd: "cat focus.txt", out: "web · ai · security", kind: "text", typo: { at: 5, ch: "i" } },
+  { cmd: "git log -1", out: "building in public · 2025", kind: "text", typo: { at: 5, ch: "i" } },
+  { cmd: "cat status.txt", out: "open to collaborate", kind: "text", typo: { at: 5, ch: "y" } },
 ];
 
 const FS = 13.5; // font terminal
@@ -112,6 +112,36 @@ const T_START = 0.7;
 const GAP_CMD = 0.3;
 const GAP_CMD_NEXT = 0.65;
 const END_PAUSE = 2.2;
+const TYPO_HOLD = 0.5; // salah ketik nampang dulu
+const TYPO_DEL = 0.28; // jeda hapus → ketik ulang yang benar
+
+const X_START = BX + 2 * CW;
+
+// Satu daftar event per perintah menggerakkan lebar reveal DAN posisi kursor,
+// supaya keduanya tak melenceng. `w` = lebar reveal (satuan char),
+// `cur` = offset kursor (satuan char). Saat salah ketik, lebar TIDAK nambah —
+// char salah digambar overlay, jadi koreksinya (lebar mundur lalu maju lagi)
+// tampak sebagai hapus + ketik ulang.
+function buildEvents(c) {
+  const n = c.cmd.length;
+  const p = c.typo.at; // posisi char (1-based) yang salah ketik
+  const ev = [{ t: c.tStart, w: 0, cur: 0 }];
+  for (let k = 1; k < p; k++) ev.push({ t: c.tStart + k * CHAR_T, w: k, cur: k });
+  const tWrong = c.tStart + p * CHAR_T;
+  ev.push({ t: tWrong, w: p - 1, cur: p }); // char salah muncul, kursor maju
+  const tBack = tWrong + TYPO_HOLD;
+  ev.push({ t: tBack, w: p - 1, cur: p - 1 }); // hapus: kursor mundur, char hilang
+  const tRe = tBack + TYPO_DEL;
+  ev.push({ t: tRe, w: p, cur: p }); // ketik ulang yang benar
+  for (let k = p + 1; k <= n; k++) ev.push({ t: tRe + (k - p) * CHAR_T, w: k, cur: k });
+  c.events = ev;
+  c.tTypeEnd = +ev.at(-1).t.toFixed(3);
+  c.tShow = +tWrong.toFixed(3);
+  c.tHide = +tBack.toFixed(3);
+  // Char salah digambar di sel posisi p (overlay), jadi lebar reveal tetap p-1.
+  c.badText = c.typo.ch;
+  c.badX = +(X_START + (p - 1) * CW).toFixed(2);
+}
 
 let clock = T_START;
 let rowY = BY0;
@@ -121,7 +151,7 @@ for (const c of CMDS) {
   c.yOut = rowY;
   rowY += LH;
   c.tStart = +clock.toFixed(3);
-  c.tTypeEnd = +(clock + c.cmd.length * CHAR_T).toFixed(3);
+  buildEvents(c);
   c.tOut = +(c.tTypeEnd + GAP_CMD).toFixed(3);
   clock = c.tOut + GAP_CMD_NEXT;
 }
@@ -130,20 +160,24 @@ const frac = (t) => Math.max(0, Math.min(0.99999, t / T_LOOP));
 const F = (n) => (+n.toFixed(5)).toString();
 
 function typeAnim(c) {
-  const n = c.cmd.length;
-  const vals = [0];
   const keys = [0];
-  for (let k = 1; k <= n; k++) {
-    const f = frac(c.tStart + k * CHAR_T);
-    if (f >= 1) break;
-    vals.push(+(k * CW).toFixed(2));
+  const vals = [0];
+  for (const e of c.events) {
+    const f = frac(e.t);
+    if (f <= keys.at(-1)) continue;
     keys.push(+F(f));
+    vals.push(+(e.w * CW).toFixed(2));
   }
-  if (keys[keys.length - 1] < 1) {
-    vals.push(n * CW);
+  if (keys.at(-1) < 1) {
     keys.push(1);
+    vals.push(+(c.cmd.length * CW).toFixed(2));
   }
   return `<animate attributeName="width" calcMode="discrete" dur="${T_LOOP}s" repeatCount="1" fill="freeze" keyTimes="${keys.join(";")}" values="${vals.join(";")}"/>`;
+}
+
+// Overlay salah ketik: hanya tampak antara tShow dan tHide.
+function typoAnim(c) {
+  return `<animate attributeName="opacity" calcMode="discrete" dur="${T_LOOP}s" repeatCount="1" fill="freeze" keyTimes="0;${F(frac(c.tShow))};${F(frac(c.tHide))};1" values="0;1;0;0"/>`;
 }
 
 function popAnim(t) {
@@ -151,20 +185,14 @@ function popAnim(t) {
 }
 
 /* ─────────────────────── KURSOR ─────────────────────── */
-const X_START = BX + 2 * CW;
 const cursorX = [X_START];
 const cursorXk = [0];
-const cx = (v, t) => {
-  const f = frac(t);
-  if (f >= 1) return false;
-  cursorX.push(+v.toFixed(2));
-  cursorXk.push(+F(f));
-  return true;
-};
 for (const c of CMDS) {
-  cx(X_START, c.tStart);
-  for (let k = 1; k <= c.cmd.length; k++) {
-    if (!cx(X_START + k * CW, c.tStart + k * CHAR_T)) break;
+  for (const e of c.events) {
+    const f = frac(e.t);
+    if (f <= cursorXk.at(-1)) continue;
+    cursorX.push(+(X_START + e.cur * CW).toFixed(2));
+    cursorXk.push(+F(f));
   }
 }
 cursorX.push(+(X_START + CMDS.at(-1).cmd.length * CW).toFixed(2));
@@ -247,6 +275,7 @@ function paneZsh() {
     out += `
   <text x="${BX}" y="${c.yCmd}" opacity="0" font-family='${FF_MONO}' font-size="${FS}" font-weight="700" fill="${T.green}">$${popAnim(c.tStart)}</text>
   <text x="${X_START}" y="${c.yCmd}" clip-path="url(#type-${i})" font-family='${FF_MONO}' font-size="${FS}" textLength="${(c.cmd.length * CW).toFixed(2)}" lengthAdjust="spacingAndGlyphs" fill="${T.name}">${esc(c.cmd)}</text>
+  <text x="${c.badX}" y="${c.yCmd}" font-family='${FF_MONO}' font-size="${FS}" textLength="${CW.toFixed(2)}" lengthAdjust="spacingAndGlyphs" fill="${T.red}" opacity="0">${esc(c.badText)}${typoAnim(c)}</text>
   <text x="${X_START}" y="${c.yOut}" opacity="0" font-family='${FF_MONO}' font-size="${FS}" font-weight="${c.kind === "name" ? 700 : 400}" fill="${c.kind === "name" ? T.name : T.out}">${esc(c.out)}${popAnim(c.tOut)}</text>`;
   });
   return out;
