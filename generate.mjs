@@ -1,20 +1,23 @@
-// generate.mjs — README profil, kartu "developer profile" tema terminal.
+// generate.mjs — README profil: dashboard terminal 4-pane.
 //
 // Output: satu SVG utuh (assets/profile.svg). GitHub menampilkan SVG lewat
 // <img>, jadi tidak ada JS/CSS halaman: semua gerak memakai SMIL.
 //
-// Tata letak: sidebar ala neofetch (logo ASCII + identitas) di kiri, terminal
-// yang mengetik sendiri di kanan. Efek ngetik: teks perintah di-reveal
-// karakter demi karakter lewat clipPath beranimasi (calcMode="discrete").
+// Satu jendela terminal dibagi ala tmux menjadi 4 pane:
+//   0: profile   — identitas
+//   1: zsh       — terminal yang mengetik sendiri (SMIL clipPath)
+//   2: github    — statistik repo + heatmap kontribusi (dari repos.json)
+//   3: stack     — "terminal dalam terminal": logo bahasa dari icons.mjs
 //
-// Anggaran performa (penting — SVG ini dibuka di HP):
-//   • nol filter (feTurbulence/feDisplacementMap sangat mahal)
-//   • semua animasi berbagi dur / repeatCount → satu timeline, tetap sinkron
-//   • <30 animasi, <200 KB
+// Anggaran performa (SVG ini dibuka di HP):
+//   • nol filter (feTurbulence/feDisplacementMap mahal)
+//   • animasi berbagi satu timeline, <30 animasi, <200 KB
 
 import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
+import { ICONS } from "./icons.mjs";
 
 const contrib = JSON.parse(readFileSync("contrib.json", "utf8"));
+const repos = JSON.parse(readFileSync("repos.json", "utf8"));
 
 /* ─────────────────────── FONT (base64) ─────────────────────── */
 const FONT_MONO400 = readFileSync("_fonts/mono400.woff2").toString("base64");
@@ -31,10 +34,11 @@ const FONT_DEFS = `<style>
 /* ─────────────────────── TOKEN ─────────────────────── */
 const T = {
   bg: "#0a0f0d",
-  win: "#0c1210",
-  side: "#091210",
-  bar: "#16211c",
-  edge: "#243730",
+  win: "#0b1210",
+  pane: "#0e1714",
+  head: "#13211b",
+  inner: "#08110e",
+  edge: "#22352d",
   text: "#cfe9dd",
   out: "#9fc4b6",
   name: "#eafff6",
@@ -63,66 +67,57 @@ const mix = (a, b, t) => {
 
 /* ─────────────────────── GEOMETRI ─────────────────────── */
 const W = 900;
-const H = 560;
-const WIN = { x: 40, y: 40, w: 820, h: 480, r: 14 };
-const BAR = 40; // tinggi title bar
-const SIDE_W = 244; // lebar sidebar kiri
-const DIV_X = WIN.x + SIDE_W; // 284
-const X0 = DIV_X + 30; // 314 — teks terminal kiri
-const Y0 = WIN.y + BAR + 44; // 124 — baseline baris pertama
-const FS = 15; // font-size terminal
-const CW = 9.0; // lebar 1 karakter Space Mono @ FS (≈0.6em)
-const LH = 28; // tinggi baris
+const H = 620;
+const WIN = { x: 30, y: 30, w: 840, h: 560, r: 12 };
+const BAR = 38; // title bar jendela
+const PAD = 14; // padding dalam jendela
+const GAP = 12; // jarak antar-pane
+const HEAD = 26; // tinggi judul pane
+const COL_W = (WIN.w - PAD * 2 - GAP) / 2; // 400
+const ROW_H = (WIN.h - BAR - PAD * 2 - GAP) / 2; // 241
+const P = {
+  a: { x: WIN.x + PAD, y: WIN.y + BAR + PAD, w: COL_W, h: ROW_H },
+  b: { x: WIN.x + PAD + COL_W + GAP, y: WIN.y + BAR + PAD, w: COL_W, h: ROW_H },
+  c: { x: WIN.x + PAD, y: WIN.y + BAR + PAD + ROW_H + GAP, w: COL_W, h: ROW_H },
+  d: { x: WIN.x + PAD + COL_W + GAP, y: WIN.y + BAR + PAD + ROW_H + GAP, w: COL_W, h: ROW_H },
+};
 
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 const lastDate = new Date(`${contrib.cells.map((c) => c.date).sort().at(-1)}T00:00:00Z`);
 const LAST = `${String(lastDate.getUTCDate()).padStart(2, "0")} ${MONTHS[lastDate.getUTCMonth()]} ${lastDate.getUTCFullYear()}`;
 
-// Logo "KD" gaya ASCII, dirender pakai '#' (glyph pasti ada di font mono).
-const LOGO = [
-  "#   #  #### ",
-  "#  #   #   #",
-  "###    #   #",
-  "#  #   #   #",
-  "#   #  #### ",
+/* ─────────────────────── ISI PANE 1 (zsh) ─────────────────────── */
+const CMDS = [
+  { cmd: "whoami", out: "krisna d. cristian", kind: "name" },
+  { cmd: "cat focus.txt", out: "web · ai · security", kind: "text" },
+  { cmd: "git log -1", out: "building in public · 2025", kind: "text" },
+  { cmd: "cat status.txt", out: "open to collaborate", kind: "text" },
 ];
 
-/* ─────────────────────── ISI TERMINAL ─────────────────────── */
-const CMDS = [
-  { cmd: "whoami", out: "Krisna D. Cristian", kind: "name", gap: 1.0 },
-  { cmd: "cat role.txt", out: "CS student · builds open-source web tools", kind: "text", gap: 1.0 },
-  { cmd: "ls stack/", out: "typescript  nextjs  supabase  node", kind: "stack", gap: 1.0 },
-  {
-    cmd: "./contributions",
-    out: `${contrib.total} contributions · ${contrib.active} active days · best streak ${contrib.best}`,
-    kind: "contrib",
-    gap: 2.4,
-    grid: true,
-  },
-  { cmd: "cat links.txt", out: "github.com/Belliond", kind: "link", gap: 0 },
-];
+const FS = 13.5; // font terminal
+const CW = 8.1; // lebar 1 karakter Space Mono @ FS (≈0.6em)
+const LH = 26; // tinggi baris
+const BX = P.b.x + 16; // teks kiri pane zsh
+const BY0 = P.b.y + HEAD + 24; // baseline baris pertama
 
 /* ─────────────────────── TIMELINE (detik) ─────────────────────── */
-const CHAR_T = 0.11;
-const T_START = 0.8;
-const GAP_CMD = 0.35;
-const END_PAUSE = 2.4;
+const CHAR_T = 0.1;
+const T_START = 0.7;
+const GAP_CMD = 0.3;
+const GAP_CMD_NEXT = 0.65;
+const END_PAUSE = 2.2;
 
 let clock = T_START;
-let rowY = Y0;
+let rowY = BY0;
 for (const c of CMDS) {
   c.yCmd = rowY;
   rowY += LH;
   c.yOut = rowY;
   rowY += LH;
-  if (c.grid) {
-    c.yGrid = rowY;
-    rowY += 56 + 24;
-  }
   c.tStart = +clock.toFixed(3);
   c.tTypeEnd = +(clock + c.cmd.length * CHAR_T).toFixed(3);
   c.tOut = +(c.tTypeEnd + GAP_CMD).toFixed(3);
-  clock = c.tOut + c.gap;
+  clock = c.tOut + GAP_CMD_NEXT;
 }
 const T_LOOP = +(clock + END_PAUSE).toFixed(2);
 const frac = (t) => Math.max(0, Math.min(0.99999, t / T_LOOP));
@@ -149,81 +144,178 @@ function popAnim(t) {
   return `<animate attributeName="opacity" calcMode="discrete" dur="${T_LOOP}s" repeatCount="indefinite" keyTimes="0;${F(frac(t))};1" values="0;1;1"/>`;
 }
 
-// Output dengan warna sintaks: token stack bergantian, angka kontribusi disorot.
-function outInner(c) {
-  if (c.kind === "stack") {
-    const toks = c.out.split(/\s+/).filter(Boolean);
-    const cols = [T.green, T.cyan, T.name];
-    return toks.map((tok, i) => `<tspan fill="${cols[i % 3]}">${esc(tok)}</tspan>`).join(" ");
-  }
-  if (c.kind === "contrib") {
-    return c.out
-      .split(/(\d+)/)
-      .map((seg) => (/^\d+$/.test(seg) ? `<tspan fill="${T.amber}" font-weight="700">${seg}</tspan>` : esc(seg)))
-      .join("");
-  }
-  return esc(c.out);
-}
-
-/* ─────────────────────── CURSOR: x & y per karakter ─────────────────────── */
-const curX = [`${X0 + 2 * CW}`, `${X0 + 2 * CW}`];
-const curXk = ["0", F(frac(CMDS[0].tStart))];
+/* ─────────────────────── KURSOR ─────────────────────── */
+const X_START = BX + 2 * CW;
+const cursorX = [X_START];
+const cursorXk = [0];
+const cx = (v, t) => {
+  const f = frac(t);
+  if (f >= 1) return false;
+  cursorX.push(+v.toFixed(2));
+  cursorXk.push(+F(f));
+  return true;
+};
 for (const c of CMDS) {
+  cx(X_START, c.tStart);
   for (let k = 1; k <= c.cmd.length; k++) {
-    const f = frac(c.tStart + k * CHAR_T);
-    if (f >= 1) break;
-    curX.push(+(X0 + 2 * CW + k * CW).toFixed(2));
-    curXk.push(+F(f));
+    if (!cx(X_START + k * CW, c.tStart + k * CHAR_T)) break;
   }
 }
-curX.push(+(X0 + 2 * CW + CMDS.at(-1).cmd.length * CW).toFixed(2));
-curXk.push(1);
+cursorX.push(+(X_START + CMDS.at(-1).cmd.length * CW).toFixed(2));
+cursorXk.push(1);
 
-const curY = [`${CMDS[0].yCmd - 13}`];
-const curYk = ["0"];
+const yFor = (c) => +(c.yCmd - 12).toFixed(2);
+const cursorY = [yFor(CMDS[0])];
+const cursorYk = [0];
 for (const c of CMDS) {
-  const f = c.tStart / T_LOOP;
-  if (f > 0 && f < 1) {
-    curY.push(c.yCmd - 13);
-    curYk.push(+F(f));
+  const f = frac(c.tStart);
+  if (f > 0) {
+    cursorY.push(yFor(c));
+    cursorYk.push(+F(f));
   }
 }
-curY.push(CMDS.at(-1).yCmd - 13);
-curYk.push(1);
+cursorY.push(yFor(CMDS.at(-1)));
+cursorYk.push(1);
 
-const CURSOR = `<rect width="${CW}" height="16" fill="${T.green}">
-      <animate attributeName="x" calcMode="discrete" dur="${T_LOOP}s" repeatCount="indefinite" keyTimes="${curXk.join(";")}" values="${curX.join(";")}"/>
-      <animate attributeName="y" calcMode="discrete" dur="${T_LOOP}s" repeatCount="indefinite" keyTimes="${curYk.join(";")}" values="${curY.join(";")}"/>
-      <animate attributeName="opacity" dur="1s" repeatCount="indefinite" values="1;0;1"/>
+const CURSOR = `<rect width="${CW}" height="15" rx="1" fill="${T.green}">
+      <animate attributeName="x" calcMode="discrete" dur="${T_LOOP}s" repeatCount="indefinite" keyTimes="${cursorXk.join(";")}" values="${cursorX.join(";")}"/>
+      <animate attributeName="y" calcMode="discrete" dur="${T_LOOP}s" repeatCount="indefinite" keyTimes="${cursorYk.join(";")}" values="${cursorY.join(";")}"/>
+      <animate attributeName="opacity" dur="1.1s" repeatCount="indefinite" values="1;0;1"/>
     </rect>`;
 
-/* ─────────────────────── SIDEBAR (neofetch) ─────────────────────── */
-function sidebar() {
-  const x = WIN.x;
-  const top = WIN.y + BAR;
-  const h = WIN.h - BAR;
-  const tx = x + 34;
-  const logoY = top + 80;
-  let s = `<rect x="${x}" y="${top}" width="${SIDE_W}" height="${h}" fill="${T.side}"/>`;
-  LOGO.forEach((row, i) => {
-    s += `<text x="${tx}" y="${logoY + i * 20}" font-family='${FF_MONO}' font-size="14" font-weight="700" fill="${T.green}">${esc(row)}</text>`;
+/* ─────────────────────── FRAME PANE ─────────────────────── */
+function paneFrame(p, title) {
+  const r = 8;
+  return `
+  <rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="${r}" fill="${T.pane}" stroke="${T.edge}" stroke-width="1"/>
+  <path d="M${p.x},${p.y + HEAD} V${p.y + r} Q${p.x},${p.y} ${p.x + r},${p.y} H${p.x + p.w - r} Q${p.x + p.w},${p.y} ${p.x + p.w},${p.y + r} V${p.y + HEAD} Z" fill="${T.head}"/>
+  <line x1="${p.x}" y1="${p.y + HEAD}" x2="${p.x + p.w}" y2="${p.y + HEAD}" stroke="${T.edge}" stroke-width="1"/>
+  <circle cx="${p.x + 13}" cy="${p.y + 13}" r="3" fill="${T.green}"/>
+  <text x="${p.x + 23}" y="${p.y + 17.5}" font-family='${FF_MONO}' font-size="10.5" fill="${T.dim}" letter-spacing="0.8">${esc(title)}</text>`;
+}
+
+/* ─────────────────────── PANE 0: PROFILE ─────────────────────── */
+function paneProfile() {
+  const p = P.a;
+  const ax = p.x + 20;
+  const ay = p.y + HEAD + 20;
+  const A = 62; // avatar
+  const tx = ax + A + 18;
+  return `${paneFrame(p, "0: profile")}
+  <rect x="${ax}" y="${ay}" width="${A}" height="${A}" rx="14" fill="url(#mono)"/>
+  <text x="${ax + A / 2}" y="${ay + A / 2 + 10}" text-anchor="middle" font-family='${FF_MONO}' font-size="26" font-weight="700" fill="#06110c">KC</text>
+  <text x="${tx}" y="${ay + 25}" font-family='${FF_MONO}' font-size="21" font-weight="700" fill="${T.name}">Krisna D.</text>
+  <text x="${tx}" y="${ay + 49}" font-family='${FF_MONO}' font-size="21" font-weight="700" fill="${T.name}">Cristian</text>
+  <text x="${tx}" y="${ay + 70}" font-family='${FF_MONO}' font-size="13" fill="${T.cyan}">@belliond</text>
+  <circle cx="${p.x + p.w - 62}" cy="${ay + 65}" r="3.5" fill="${T.green}">
+    <animate attributeName="opacity" dur="1.8s" repeatCount="indefinite" values="1;0.25;1"/>
+  </circle>
+  <text x="${p.x + p.w - 52}" y="${ay + 70}" font-family='${FF_MONO}' font-size="11" fill="${T.out}">online</text>
+  <line x1="${ax}" y1="${ay + 92}" x2="${p.x + p.w - 20}" y2="${ay + 92}" stroke="${T.edge}" stroke-width="1"/>
+  <text x="${ax}" y="${ay + 116}" font-family='${FF_MONO}' font-size="12" fill="${T.out}">CS student · open-source builder</text>
+  <text x="${ax}" y="${ay + 138}" font-family='${FF_MONO}' font-size="12" fill="${T.dim}">focus · web · ai · security</text>
+  <text x="${ax}" y="${p.y + p.h - 16}" font-family='${FF_MONO}' font-size="11" fill="${T.green}">github.com/Belliond</text>
+  <text x="${p.x + p.w - 20}" y="${p.y + p.h - 16}" text-anchor="end" font-family='${FF_MONO}' font-size="11" fill="${T.dim}">since ${repos.created.slice(0, 4)}</text>`;
+}
+
+/* ─────────────────────── PANE 1: ZSH (ngetik) ─────────────────────── */
+function paneZsh() {
+  let out = paneFrame(P.b, "1: zsh");
+  CMDS.forEach((c, i) => {
+    out += `
+  <text x="${BX}" y="${c.yCmd}" opacity="0" font-family='${FF_MONO}' font-size="${FS}" font-weight="700" fill="${T.green}">$${popAnim(c.tStart)}</text>
+  <text x="${X_START}" y="${c.yCmd}" clip-path="url(#type-${i})" font-family='${FF_MONO}' font-size="${FS}" textLength="${(c.cmd.length * CW).toFixed(2)}" lengthAdjust="spacingAndGlyphs" fill="${T.name}">${esc(c.cmd)}</text>
+  <text x="${X_START}" y="${c.yOut}" opacity="0" font-family='${FF_MONO}' font-size="${FS}" font-weight="${c.kind === "name" ? 700 : 400}" fill="${c.kind === "name" ? T.name : T.out}">${esc(c.out)}${popAnim(c.tOut)}</text>`;
   });
-  const after = logoY + 5 * 20;
-  s += `<line x1="${tx}" y1="${after + 6}" x2="${x + SIDE_W - 30}" y2="${after + 6}" stroke="${T.edge}" stroke-width="1"/>`;
-  let y = after + 36;
-  s += `<text x="${tx}" y="${y}" font-family='${FF_MONO}' font-size="16" font-weight="700" fill="${T.name}">Krisna D.</text>`;
-  y += 22;
-  s += `<text x="${tx}" y="${y}" font-family='${FF_MONO}' font-size="16" font-weight="700" fill="${T.name}">Cristian</text>`;
-  y += 32;
-  s += `<text x="${tx}" y="${y}" font-family='${FF_MONO}' font-size="13" fill="${T.cyan}">@belliond</text>`;
-  y += 32;
-  s += `<circle cx="${tx + 4}" cy="${y - 4}" r="4" fill="${T.green}"><animate attributeName="opacity" dur="1.6s" repeatCount="indefinite" values="1;0.3;1"/></circle>`;
-  s += `<text x="${tx + 16}" y="${y}" font-family='${FF_MONO}' font-size="12" fill="${T.out}">online</text>`;
-  y += 28;
-  s += `<text x="${tx}" y="${y}" font-family='${FF_MONO}' font-size="12" fill="${T.dim}">Lampung, ID</text>`;
-  y += 24;
-  s += `<text x="${tx}" y="${y}" font-family='${FF_MONO}' font-size="11" fill="${T.dim}">// white hat</text>`;
-  s += `<line x1="${DIV_X}" y1="${top}" x2="${DIV_X}" y2="${top + h}" stroke="${T.edge}" stroke-width="1"/>`;
+  return out;
+}
+
+function clipDefs() {
+  return CMDS.map(
+    (c, i) =>
+      `<clipPath id="type-${i}"><rect x="${X_START}" y="${c.yCmd - 15}" width="0" height="22">${typeAnim(c)}</rect></clipPath>`,
+  ).join("\n    ");
+}
+
+/* ─────────────────────── PANE 2: GITHUB ─────────────────────── */
+function paneGithub() {
+  const p = P.c;
+  const x1 = p.x + 18;
+  const x2 = p.x + p.w / 2 + 6;
+  const y1 = p.y + HEAD + 36;
+  const y2 = y1 + 50;
+  const cell = (x, y, value, label) => `
+  <text x="${x}" y="${y}" font-family='${FF_MONO}' font-size="21" font-weight="700" fill="${T.amber}">${value}</text>
+  <text x="${x}" y="${y + 15}" font-family='${FF_MONO}' font-size="10" fill="${T.dim}" letter-spacing="0.7">${label}</text>`;
+
+  let s = paneFrame(p, "2: github");
+  s += cell(x1, y1, repos.repos, "PUBLIC REPOS");
+  s += cell(x2, y1, repos.stars, "STARS EARNED");
+  s += cell(x1, y2, repos.followers, "FOLLOWERS");
+  s += cell(x2, y2, repos.following, "FOLLOWING");
+  s += `
+  <line x1="${x1}" y1="${y2 + 26}" x2="${p.x + p.w - 18}" y2="${y2 + 26}" stroke="${T.edge}" stroke-width="1"/>`;
+
+  const divY = y2 + 26;
+  s += `
+  <text x="${x1}" y="${divY + 20}" font-family='${FF_MONO}' font-size="11" fill="${T.out}"><tspan fill="${T.amber}" font-weight="700">${contrib.total}</tspan> contributions · <tspan fill="${T.amber}" font-weight="700">${contrib.active}</tspan> active days</text>`;
+
+  // mini heatmap (semua warna dari palette token)
+  const cols = Math.min(48, contrib.cols);
+  const cellSize = 5;
+  const step = 7;
+  const startWeek = Math.max(0, contrib.cols - cols);
+  const gx = x1;
+  const gy = divY + 28;
+  for (let j = 0; j < cols; j++) {
+    for (let d = 0; d < contrib.rows; d++) {
+      const level = contrib.matrix[d][startWeek + j];
+      const fill = level === 0 ? "#16302a" : mix(T.deep, T.green, level / 4);
+      s += `<rect x="${gx + j * step}" y="${gy + d * step}" width="${cellSize}" height="${cellSize}" rx="1" fill="${fill}"/>`;
+    }
+  }
+  s += `
+  <text x="${p.x + p.w - 18}" y="${p.y + p.h - 8}" text-anchor="end" font-family='${FF_MONO}' font-size="9" fill="${T.dim}">${LAST}</text>`;
+  return s;
+}
+
+/* ─────────────────────── PANE 3: STACK (terminal dalam terminal) ─────────────────────── */
+const LABEL = { "Jupyter Notebook": "Jupyter", TeX: "LaTeX" };
+function paneStack() {
+  const p = P.d;
+  const ix = p.x + 14;
+  const iy = p.y + HEAD + 14;
+  const iw = p.w - 28;
+  const ih = p.h - HEAD - 28;
+  const innerBar = 22;
+  let s = paneFrame(p, "3: stack");
+
+  // jendela terminal di dalam pane
+  s += `
+  <rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" rx="8" fill="${T.inner}" stroke="${T.edge}" stroke-width="1"/>
+  <path d="M${ix},${iy + innerBar} V${iy + 8} Q${ix},${iy} ${ix + 8},${iy} H${ix + iw - 8} Q${ix + iw},${iy} ${ix + iw},${iy + 8} V${iy + innerBar} Z" fill="${T.head}"/>
+  <line x1="${ix}" y1="${iy + innerBar}" x2="${ix + iw}" y2="${iy + innerBar}" stroke="${T.edge}" stroke-width="1"/>
+  <circle cx="${ix + 13}" cy="${iy + 11}" r="3" fill="${T.red}"/>
+  <circle cx="${ix + 24}" cy="${iy + 11}" r="3" fill="${T.yellow}"/>
+  <circle cx="${ix + 35}" cy="${iy + 11}" r="3" fill="${T.dot}"/>
+  <text x="${ix + iw / 2}" y="${iy + 15}" text-anchor="middle" font-family='${FF_MONO}' font-size="10" fill="${T.dim}" letter-spacing="0.6">languages ~/repos</text>`;
+
+  const langs = repos.langs.filter((l) => ICONS[l.name]).slice(0, 6);
+  const iconSize = 30;
+  const scale = iconSize / 24;
+  const cols = 3;
+  const colGap = iw / cols;
+  const rowY = [iy + innerBar + 48, iy + innerBar + 120];
+  langs.forEach((lang, i) => {
+    const icon = ICONS[lang.name];
+    const cx = ix + colGap * ((i % cols) + 0.5);
+    const cy = rowY[Math.floor(i / cols)];
+    s += `
+  <g transform="translate(${(cx - iconSize / 2).toFixed(2)},${(cy - iconSize / 2).toFixed(2)}) scale(${scale})">
+    <path d="${icon.d}" fill="${icon.color}"/>
+  </g>
+  <text x="${cx.toFixed(2)}" y="${cy + iconSize / 2 + 15}" text-anchor="middle" font-family='${FF_MONO}' font-size="10.5" fill="${T.out}">${esc(LABEL[lang.name] || lang.name)}</text>`;
+  });
   return s;
 }
 
@@ -231,82 +323,45 @@ function sidebar() {
 function titleBar() {
   const { x, y, w } = WIN;
   return `
-  <path d="M${x},${y + BAR} V${y + 14} Q${x},${y} ${x + 14},${y} H${x + w - 14} Q${x + w},${y} ${x + w},${y + 14} V${y + BAR} Z" fill="${T.bar}"/>
-  <circle cx="${x + 22}" cy="${y + 20}" r="6" fill="${T.red}"/>
-  <circle cx="${x + 40}" cy="${y + 20}" r="6" fill="${T.yellow}"/>
-  <circle cx="${x + 58}" cy="${y + 20}" r="6" fill="${T.dot}"/>
-  <text x="${x + w / 2}" y="${y + 25}" text-anchor="middle" font-family='${FF_MONO}' font-size="12" fill="${T.dim}" letter-spacing="0.5">krisna@github: ~</text>
-  <text x="${x + w - 22}" y="${y + 25}" text-anchor="end" font-family='${FF_MONO}' font-size="11" fill="${T.dim}">zsh</text>
+  <path d="M${x},${y + BAR} V${y + 12} Q${x},${y} ${x + 12},${y} H${x + w - 12} Q${x + w},${y} ${x + w},${y + 12} V${y + BAR} Z" fill="${T.head}"/>
+  <circle cx="${x + 20}" cy="${y + 19}" r="5.5" fill="${T.red}"/>
+  <circle cx="${x + 37}" cy="${y + 19}" r="5.5" fill="${T.yellow}"/>
+  <circle cx="${x + 54}" cy="${y + 19}" r="5.5" fill="${T.dot}"/>
+  <text x="${x + w / 2}" y="${y + 23}" text-anchor="middle" font-family='${FF_MONO}' font-size="11.5" fill="${T.dim}" letter-spacing="0.5">krisna@github: ~/dashboard</text>
+  <text x="${x + w - 18}" y="${y + 23}" text-anchor="end" font-family='${FF_MONO}' font-size="10.5" fill="${T.dim}">tmux 0.1</text>
   <line x1="${x}" y1="${y + BAR}" x2="${x + w}" y2="${y + BAR}" stroke="${T.edge}" stroke-width="1"/>`;
 }
 
-function clipDefs() {
-  return CMDS.map(
-    (c, i) =>
-      `<clipPath id="type-${i}"><rect x="${X0 + 2 * CW}" y="${c.yCmd - 16}" width="0" height="24">${typeAnim(c)}</rect></clipPath>`,
-  ).join("\n    ");
-}
-
-/* ─────────────────────── AREA TERMINAL KANAN ─────────────────────── */
-function terminal() {
-  let out = "";
-  CMDS.forEach((c, i) => {
-    out += `
-  <text x="${X0}" y="${c.yCmd}" opacity="0" font-family='${FF_MONO}' font-size="${FS}" font-weight="700" fill="${T.green}">$${popAnim(c.tStart)}</text>
-  <text x="${X0 + 2 * CW}" y="${c.yCmd}" clip-path="url(#type-${i})" font-family='${FF_MONO}' font-size="${FS}" textLength="${c.cmd.length * CW}" lengthAdjust="spacingAndGlyphs" fill="${T.name}">${esc(c.cmd)}</text>
-  <text x="${X0}" y="${c.yOut}" opacity="0" font-family='${FF_MONO}' font-size="${FS}" font-weight="${c.kind === "name" ? 700 : 400}" fill="${c.kind === "name" ? T.name : c.kind === "link" ? T.green : T.out}">${outInner(c)}${popAnim(c.tOut)}</text>`;
-
-    if (c.grid) {
-      const cols = 20;
-      const cell = 6;
-      const step = 8;
-      const startWeek = Math.max(0, contrib.cols - cols);
-      let cells = "";
-      for (let j = 0; j < cols && startWeek + j < contrib.cols; j++) {
-        for (let d = 0; d < contrib.rows; d++) {
-          const level = contrib.matrix[d][startWeek + j];
-          const fill = level === 0 ? "#16302a" : mix(T.deep, T.green, level / 4);
-          cells += `<rect x="${X0 + j * step}" y="${c.yGrid + d * step}" width="${cell}" height="${cell}" fill="${fill}"/>`;
-        }
-      }
-      out += `
-  <g opacity="0">${popAnim(c.tOut + 0.15)}
-    ${cells}
-  </g>`;
-    }
-  });
-
-  out += `
-  <text x="${X0}" y="${WIN.y + WIN.h - 18}" font-family='${FF_MONO}' font-size="11" fill="${T.dim}" letter-spacing="0.4"># snapshot ${LAST} · refreshed hourly by GitHub Actions</text>`;
-  return out;
-}
-
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Krisna D. Cristian — terminal-style developer profile card">
+/* ─────────────────────── SUSUN SVG ─────────────────────── */
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Krisna D. Cristian — four-pane terminal developer dashboard">
 <defs>
   ${FONT_DEFS}
   <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
-    <path d="M24 0 H0 V24" fill="none" stroke="${T.green}" stroke-width="1" opacity="0.05"/>
+    <path d="M24 0 H0 V24" fill="none" stroke="${T.green}" stroke-width="1" opacity="0.045"/>
   </pattern>
-  <radialGradient id="glow" cx="0.42" cy="0.3" r="0.8">
+  <radialGradient id="glow" cx="0.5" cy="0.28" r="0.85">
     <stop offset="0%" stop-color="${T.green}" stop-opacity="0.07"/>
     <stop offset="100%" stop-color="${T.green}" stop-opacity="0"/>
   </radialGradient>
-  <clipPath id="cardClip"><rect x="${WIN.x}" y="${WIN.y}" width="${WIN.w}" height="${WIN.h}" rx="${WIN.r}"/></clipPath>
-    ${clipDefs()}
+  <linearGradient id="mono" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="${T.green}"/>
+    <stop offset="100%" stop-color="${T.cyan}"/>
+  </linearGradient>
+  <clipPath id="winClip"><rect x="${WIN.x}" y="${WIN.y}" width="${WIN.w}" height="${WIN.h}" rx="${WIN.r}"/></clipPath>
+  ${clipDefs()}
 </defs>
 
 <rect width="${W}" height="${H}" fill="${T.bg}"/>
 <rect width="${W}" height="${H}" fill="url(#grid)"/>
 <rect width="${W}" height="${H}" fill="url(#glow)"/>
 
-<g clip-path="url(#cardClip)">
-  <rect x="${WIN.x}" y="${WIN.y}" width="${WIN.w}" height="${WIN.h}" rx="${WIN.r}" fill="${T.win}"/>
-  ${sidebar()}
-  <rect x="${WIN.x}" y="${WIN.y + BAR}" width="${WIN.w}" height="2" fill="${T.green}" opacity="0.06">
-    <animate attributeName="y" dur="7s" repeatCount="indefinite" values="${WIN.y + BAR};${WIN.y + WIN.h};${WIN.y + BAR}"/>
-  </rect>
+<g clip-path="url(#winClip)">
+  <rect x="${WIN.x}" y="${WIN.y}" width="${WIN.w}" height="${WIN.h}" fill="${T.win}"/>
   ${titleBar()}
-  ${terminal()}
+  ${paneProfile()}
+  ${paneZsh()}
+  ${paneGithub()}
+  ${paneStack()}
   ${CURSOR}
 </g>
 

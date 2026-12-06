@@ -1,0 +1,36 @@
+{
+  "user": "Belliond",
+  "name": "Krisna D. Cristian",
+  "repos": 7,
+  "stars": 3,
+  "forks": 0,
+  "followers": 4,
+  "following": 4,
+  "created": "2025-12-31",
+  "langs": [
+    {
+      "name": "JavaScript",
+      "count": 2
+    },
+    {
+      "name": "Kotlin",
+      "count": 1
+    },
+    {
+      "name": "Python",
+      "count": 1
+    },
+    {
+      "name": "Jupyter Notebook",
+      "count": 1
+    },
+    {
+      "name": "C#",
+      "count": 1
+    },
+    {
+      "name": "TeX",
+      "count": 1
+    }
+  ]
+}
