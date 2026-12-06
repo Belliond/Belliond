@@ -53,10 +53,9 @@ for (const key of ["repos", "stars", "forks", "followers", "following"]) {
   if (!Number.isSafeInteger(repos[key]) || repos[key] < 0) fail(`repos.json ${key} is invalid.`);
 }
 if (!/^\d{4}-\d{2}-\d{2}$/.test(repos.created)) fail("repos.json created date is invalid.");
-if (!Array.isArray(repos.langs) || !repos.langs.length) fail("repos.json has no language breakdown.");
-for (const l of repos.langs) {
-  if (!Number.isSafeInteger(l.count) || l.count < 1) fail(`Invalid language count for ${l.name}.`);
-  if (!ICONS[l.name]) fail(`No inline logo for language: ${l.name}`);
+if (!Array.isArray(repos.tech) || !repos.tech.length) fail("repos.json has no technology list.");
+for (const name of repos.tech) {
+  if (typeof name !== "string" || !name.trim()) fail("repos.json has an invalid technology entry.");
 }
 for (const icon of ["Instagram", "Gmail", "LinkedIn", "WhatsApp"]) {
   if (!ICONS[icon]) fail(`No inline logo for contact: ${icon}`);
@@ -72,6 +71,9 @@ if (!(height >= 480 && height <= 700)) fail(`Unexpected SVG height ${height}.`);
 // 4-pane dashboard: each pane has a title header.
 for (const pane of ["0: profile", "1: zsh", "2: github", "3: stack"]) {
   if (!svg.includes(`>${pane}</text>`)) fail(`Missing pane header: ${pane}`);
+}
+for (const name of repos.tech) {
+  if (!svg.includes(`>${name}</text>`)) fail(`Stack pane is missing technology: ${name}`);
 }
 
 // Typewriter pane: tiga perintah dengan clipPath beranimasi (calcMode discrete).
@@ -132,5 +134,6 @@ for (const tag of tags) {
 if (stack.length) fail(`Unclosed SVG tag: ${stack.at(-1)}`);
 
 console.log(`✓ data ${contrib.total} contributions · ${contrib.active} active days · best streak ${contrib.best} · current ${contrib.cur}`);
-console.log(`✓ repos ${repos.repos} · ${repos.stars}★ · ${repos.followers} followers · ${repos.langs.length} languages`);
+console.log(`✓ repos ${repos.repos} · ${repos.stars}★ · ${repos.followers} followers · ${repos.tech.length} technologies`);
+console.log(`  tech: ${repos.tech.join(", ")}`);
 console.log(`✓ SVG 900x${height} · 4 panes, typewriter ${typeAnims.length} reveals, ${anims.length} animations, ${Math.round(bytes / 1024)} KB, loop ${loop}s, no filters · English-only text`);

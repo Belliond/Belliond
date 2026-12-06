@@ -7,30 +7,18 @@
   "followers": 4,
   "following": 4,
   "created": "2025-12-31",
-  "langs": [
-    {
-      "name": "JavaScript",
-      "count": 2
-    },
-    {
-      "name": "Kotlin",
-      "count": 1
-    },
-    {
-      "name": "Python",
-      "count": 1
-    },
-    {
-      "name": "Jupyter Notebook",
-      "count": 1
-    },
-    {
-      "name": "C#",
-      "count": 1
-    },
-    {
-      "name": "TeX",
-      "count": 1
-    }
+  "tech": [
+    "JavaScript",
+    "Python",
+    "GitHub Actions",
+    "LaTeX",
+    "CSS",
+    "HTML",
+    "Kotlin",
+    "Jupyter",
+    "Go",
+    "PostgreSQL",
+    "C#",
+    "Supabase"
   ]
 }

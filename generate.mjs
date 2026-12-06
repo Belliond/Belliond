@@ -298,7 +298,6 @@ function paneGithub() {
 }
 
 /* ─────────────────────── PANE 3: STACK (terminal dalam terminal) ─────────────────────── */
-const LABEL = { "Jupyter Notebook": "Jupyter", TeX: "LaTeX" };
 function paneStack() {
   const p = P.d;
   const ix = p.x + 14;
@@ -316,23 +315,36 @@ function paneStack() {
   <circle cx="${ix + 13}" cy="${iy + 11}" r="3" fill="${T.red}"/>
   <circle cx="${ix + 24}" cy="${iy + 11}" r="3" fill="${T.yellow}"/>
   <circle cx="${ix + 35}" cy="${iy + 11}" r="3" fill="${T.dot}"/>
-  <text x="${ix + iw / 2}" y="${iy + 15}" text-anchor="middle" font-family='${FF_MONO}' font-size="10" fill="${T.dim}" letter-spacing="0.6">languages ~/repos</text>`;
+  <text x="${ix + iw / 2}" y="${iy + 15}" text-anchor="middle" font-family='${FF_MONO}' font-size="10" fill="${T.dim}" letter-spacing="0.6">tech ~/repos</text>`;
 
-  const langs = repos.langs.filter((l) => ICONS[l.name]).slice(0, 6);
-  const iconSize = 30;
+  // Semua teknologi yang terdeteksi (bahasa + Supabase/PostgreSQL/Actions),
+  // dalam grid 4 kolom; baris menyesuaikan jumlah.
+  const tech = repos.tech;
+  const cols = 4;
+  const rows = Math.max(1, Math.ceil(tech.length / cols));
+  const contentTop = iy + innerBar;
+  const contentH = ih - innerBar;
+  const cellW = iw / cols;
+  const rowH = contentH / rows;
+  const iconSize = Math.min(26, Math.max(16, rowH - 22));
   const scale = iconSize / 24;
-  const cols = 3;
-  const colGap = iw / cols;
-  const rowY = [iy + innerBar + 48, iy + innerBar + 120];
-  langs.forEach((lang, i) => {
-    const icon = ICONS[lang.name];
-    const cx = ix + colGap * ((i % cols) + 0.5);
-    const cy = rowY[Math.floor(i / cols)];
-    s += `
-  <g transform="translate(${(cx - iconSize / 2).toFixed(2)},${(cy - iconSize / 2).toFixed(2)}) scale(${scale})">
+  tech.forEach((name, i) => {
+    const cx = ix + cellW * ((i % cols) + 0.5);
+    const iconTop = contentTop + rowH * (Math.floor(i / cols) + 0.5) - iconSize / 2 - 4;
+    const icon = ICONS[name];
+    if (icon) {
+      s += `
+  <g transform="translate(${(cx - iconSize / 2).toFixed(2)},${iconTop.toFixed(2)}) scale(${scale})">
     <path d="${icon.d}" fill="${icon.color}"/>
-  </g>
-  <text x="${cx.toFixed(2)}" y="${cy + iconSize / 2 + 15}" text-anchor="middle" font-family='${FF_MONO}' font-size="10.5" fill="${T.out}">${esc(LABEL[lang.name] || lang.name)}</text>`;
+  </g>`;
+    } else {
+      // Fallback kalau nanti ada teknologi baru tanpa logo: inisial dalam kotak.
+      s += `
+  <rect x="${(cx - 9).toFixed(2)}" y="${iconTop.toFixed(2)}" width="18" height="${iconSize.toFixed(2)}" rx="4" fill="none" stroke="${T.dim}" stroke-width="1.5"/>
+  <text x="${cx.toFixed(2)}" y="${(iconTop + iconSize / 2 + 4).toFixed(2)}" text-anchor="middle" font-family='${FF_MONO}' font-size="11" font-weight="700" fill="${T.dim}">${esc(name[0])}</text>`;
+    }
+    s += `
+  <text x="${cx.toFixed(2)}" y="${(iconTop + iconSize + 12).toFixed(2)}" text-anchor="middle" font-family='${FF_MONO}' font-size="9.5" fill="${T.out}">${esc(name)}</text>`;
   });
   return s;
 }
