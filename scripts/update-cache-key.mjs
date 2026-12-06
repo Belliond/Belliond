@@ -11,7 +11,7 @@ let readme = readFileSync(path, "utf8");
 readme = readme
   .replace(
     /alt="[^"]*"/,
-    'alt="Krisna D. Cristian — developer profile card with a moving snake"',
+    'alt="Krisna D. Cristian — terminal-style developer profile card that types itself"',
   )
   .replace(/assets\/profile\.svg\?v=[\da-f]{12}/, `assets/profile.svg?v=${hash}`);
 
