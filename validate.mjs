@@ -58,6 +58,9 @@ for (const l of repos.langs) {
   if (!Number.isSafeInteger(l.count) || l.count < 1) fail(`Invalid language count for ${l.name}.`);
   if (!ICONS[l.name]) fail(`No inline logo for language: ${l.name}`);
 }
+for (const icon of ["Instagram", "Gmail", "LinkedIn", "WhatsApp"]) {
+  if (!ICONS[icon]) fail(`No inline logo for contact: ${icon}`);
+}
 
 /* ── SVG contract ── */
 const size = svg.match(/<svg\b[^>]*width="(\d+)"[^>]*height="(\d+)"[^>]*viewBox="([^"]+)"/);
@@ -89,6 +92,7 @@ for (const [, , keys, vals] of typeAnims) {
 
 // Copy rules: no location line, no leftover snake effect.
 if (/lampung/i.test(svg)) fail("The location line must be removed from the card.");
+if (/CS student/i.test(svg)) fail("Old role copy must be replaced with the Informatics Engineering Student line.");
 if (svg.includes("snake")) fail("Snake animation must be gone from the card.");
 
 // Performance budget: no filters, few animations.
@@ -106,7 +110,7 @@ if (bytes > 200 * 1024) fail(`SVG is ${Math.round(bytes / 1024)} KB; keep it und
 /* ── visible copy ── */
 const textContent = [...svg.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)].map((m) => m[1].replace(/<[^>]*>/g, " ").replace(/&(?:amp|lt|gt|quot|apos);/g, " ").trim()).join(" ");
 if (/[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]|\b(?:kontribusi|hari|streak terbaik|peta|sinyal|sedikit|banyak|yang kupakai|dibangun|diperbaiki|dipakai|teknik informatika|sumatera|dan|dengan)\b/i.test(textContent)) fail("Visible profile copy must be English-only.");
-for (const required of ["whoami", "cat focus.txt", "git log -1", "cat status.txt", "Krisna D. Cristian", "@belliond", "github.com/Belliond", "krisna@github"]) {
+for (const required of ["whoami", "cat focus.txt", "git log -1", "cat status.txt", "Krisna D. Cristian", "Informatics Engineering Student", "@belliond", "@beelliond", "virst132109@gmail.com", "Krisna Dwi Cristian", "081377753182", "github.com/Belliond", "krisna@github"]) {
   if (!textContent.includes(required)) fail(`Missing profile element: ${required}`);
 }
 if ((svg.match(/data:font\/woff2;base64,/g) || []).length !== 2) fail("Expected both embedded mono fonts.");

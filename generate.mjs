@@ -195,27 +195,43 @@ function paneFrame(p, title) {
 }
 
 /* ─────────────────────── PANE 0: PROFILE ─────────────────────── */
+const CONTACTS = [
+  ["Instagram", "@beelliond"],
+  ["Gmail", "virst132109@gmail.com"],
+  ["LinkedIn", "Krisna Dwi Cristian"],
+  ["WhatsApp", "081377753182"],
+];
+
+function contactRow(x, y, iconName, label) {
+  const icon = ICONS[iconName];
+  const size = 14;
+  const scale = size / 24;
+  return `
+  <g transform="translate(${x},${y - 11}) scale(${scale})"><path d="${icon.d}" fill="${icon.color}"/></g>
+  <text x="${x + 22}" y="${y}" font-family='${FF_MONO}' font-size="11.5" fill="${T.out}">${esc(label)}</text>`;
+}
+
 function paneProfile() {
   const p = P.a;
   const ax = p.x + 20;
-  const ay = p.y + HEAD + 20;
-  const A = 62; // avatar
-  const tx = ax + A + 18;
-  return `${paneFrame(p, "0: profile")}
-  <rect x="${ax}" y="${ay}" width="${A}" height="${A}" rx="14" fill="url(#mono)"/>
-  <text x="${ax + A / 2}" y="${ay + A / 2 + 10}" text-anchor="middle" font-family='${FF_MONO}' font-size="26" font-weight="700" fill="#06110c">KC</text>
-  <text x="${tx}" y="${ay + 25}" font-family='${FF_MONO}' font-size="21" font-weight="700" fill="${T.name}">Krisna D.</text>
-  <text x="${tx}" y="${ay + 49}" font-family='${FF_MONO}' font-size="21" font-weight="700" fill="${T.name}">Cristian</text>
-  <text x="${tx}" y="${ay + 70}" font-family='${FF_MONO}' font-size="13" fill="${T.cyan}">@belliond</text>
-  <circle cx="${p.x + p.w - 62}" cy="${ay + 65}" r="3.5" fill="${T.green}">
+  const nameY = p.y + HEAD + 30;
+  let s = paneFrame(p, "0: profile");
+  s += `
+  <text x="${ax}" y="${nameY}" font-family='${FF_MONO}' font-size="21" font-weight="700" fill="${T.name}">Krisna D. Cristian</text>
+  <text x="${ax}" y="${nameY + 22}" font-family='${FF_MONO}' font-size="13" fill="${T.cyan}">@belliond</text>
+  <circle cx="${p.x + p.w - 62}" cy="${nameY + 17}" r="3.5" fill="${T.green}">
     <animate attributeName="opacity" dur="1.8s" repeatCount="indefinite" values="1;0.25;1"/>
   </circle>
-  <text x="${p.x + p.w - 52}" y="${ay + 70}" font-family='${FF_MONO}' font-size="11" fill="${T.out}">online</text>
-  <line x1="${ax}" y1="${ay + 92}" x2="${p.x + p.w - 20}" y2="${ay + 92}" stroke="${T.edge}" stroke-width="1"/>
-  <text x="${ax}" y="${ay + 116}" font-family='${FF_MONO}' font-size="12" fill="${T.out}">CS student · open-source builder</text>
-  <text x="${ax}" y="${ay + 138}" font-family='${FF_MONO}' font-size="12" fill="${T.dim}">focus · web · ai · security</text>
+  <text x="${p.x + p.w - 52}" y="${nameY + 22}" font-family='${FF_MONO}' font-size="11" fill="${T.out}">online</text>
+  <text x="${ax}" y="${nameY + 46}" font-family='${FF_MONO}' font-size="12" fill="${T.out}">Informatics Engineering Student</text>
+  <line x1="${ax}" y1="${nameY + 60}" x2="${p.x + p.w - 20}" y2="${nameY + 60}" stroke="${T.edge}" stroke-width="1"/>`;
+  CONTACTS.forEach(([icon, label], i) => {
+    s += contactRow(ax, nameY + 82 + i * 22, icon, label);
+  });
+  s += `
   <text x="${ax}" y="${p.y + p.h - 16}" font-family='${FF_MONO}' font-size="11" fill="${T.green}">github.com/Belliond</text>
   <text x="${p.x + p.w - 20}" y="${p.y + p.h - 16}" text-anchor="end" font-family='${FF_MONO}' font-size="11" fill="${T.dim}">since ${repos.created.slice(0, 4)}</text>`;
+  return s;
 }
 
 /* ─────────────────────── PANE 1: ZSH (ngetik) ─────────────────────── */
@@ -343,10 +359,6 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" 
     <stop offset="0%" stop-color="${T.green}" stop-opacity="0.07"/>
     <stop offset="100%" stop-color="${T.green}" stop-opacity="0"/>
   </radialGradient>
-  <linearGradient id="mono" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0%" stop-color="${T.green}"/>
-    <stop offset="100%" stop-color="${T.cyan}"/>
-  </linearGradient>
   <clipPath id="winClip"><rect x="${WIN.x}" y="${WIN.y}" width="${WIN.w}" height="${WIN.h}" rx="${WIN.r}"/></clipPath>
   ${clipDefs()}
 </defs>
