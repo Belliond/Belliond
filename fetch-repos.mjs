@@ -22,6 +22,31 @@ async function get(path) {
   return res.json();
 }
 
+async function raw(repo, branch, path) {
+  const res = await fetch(`https://raw.githubusercontent.com/${USER}/${repo}/${branch}/${path}`, {
+    signal: AbortSignal.timeout(30_000),
+  });
+  return res.ok ? res.text() : "";
+}
+
+// TensorFlow/Keras tidak muncul di /languages, jadi cek notebook + manifest.
+const MANIFESTS = new Set(["requirements.txt", "pyproject.toml", "environment.yml", "pipfile"]);
+async function usesTensorFlow(repo, branch, tree) {
+  const blobs = (tree.tree || []).filter(
+    (t) =>
+      t.type === "blob" &&
+      t.size < 2_000_000 &&
+      (t.path.toLowerCase().endsWith(".ipynb") || MANIFESTS.has(t.path.split("/").pop().toLowerCase())),
+  );
+  const pick = [...blobs.filter((t) => t.path.endsWith(".ipynb")), ...blobs.filter((t) => !t.path.endsWith(".ipynb"))].slice(0, 3);
+  for (const file of pick) {
+    try {
+      if (/tensorflow|keras/i.test(await raw(repo, branch, file.path))) return true;
+    } catch {}
+  }
+  return false;
+}
+
 // Nama bahasa GitHub → label yang tampil di kartu.
 const LABEL = {
   "Jupyter Notebook": "Jupyter",
@@ -58,6 +83,8 @@ for (const repo of list) {
     if (paths.some((p) => p.startsWith("supabase/"))) seen.add("Supabase");
     if (paths.some((p) => p.endsWith(".sql"))) seen.add("PostgreSQL");
     if (paths.some((p) => /^\.github\/workflows\/.+\.ya?ml$/.test(p))) seen.add("GitHub Actions");
+    if (paths.some((p) => p.endsWith("androidmanifest.xml"))) seen.add("Android");
+    if (await usesTensorFlow(repo.name, branch, tree)) seen.add("TensorFlow");
   } catch (err) {
     console.warn(`skip ${repo.name}: ${err.message}`);
   }

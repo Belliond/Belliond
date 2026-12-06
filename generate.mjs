@@ -328,9 +328,12 @@ function paneStack() {
   const rowH = contentH / rows;
   const iconSize = Math.min(26, Math.max(16, rowH - 22));
   const scale = iconSize / 24;
+  const lastRow = tech.length % cols;
+  const lastRowOffset = lastRow ? ((cols - lastRow) / 2) * cellW : 0;
   tech.forEach((name, i) => {
-    const cx = ix + cellW * ((i % cols) + 0.5);
-    const iconTop = contentTop + rowH * (Math.floor(i / cols) + 0.5) - iconSize / 2 - 4;
+    const row = Math.floor(i / cols);
+    const cx = ix + cellW * ((i % cols) + 0.5) + (row === rows - 1 ? lastRowOffset : 0);
+    const iconTop = contentTop + rowH * (row + 0.5) - iconSize / 2 - 4;
     const icon = ICONS[name];
     if (icon) {
       s += `
