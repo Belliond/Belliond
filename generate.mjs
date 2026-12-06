@@ -20,8 +20,12 @@ const contrib = JSON.parse(readFileSync("contrib.json", "utf8"));
 const repos = JSON.parse(readFileSync("repos.json", "utf8"));
 
 /* ─────────────────────── FONT (base64) ─────────────────────── */
-const FONT_MONO400 = readFileSync("_fonts/mono400.woff2").toString("base64");
-const FONT_MONO700 = readFileSync("_fonts/mono700.woff2").toString("base64");
+// Subset: hanya ASCII + "·" (dipakai di kartu) → ~4 KB per bobot, bukan 16 KB.
+// Rebuild kalau teks memakai karakter baru:
+//   python -m fontTools.subset _fonts/mono400.woff2 --flavor=woff2 \
+//     --unicodes="U+0020-007E,U+00B7,U+2013,U+2014,U+2022" -o _fonts/mono400.subset.woff2
+const FONT_MONO400 = readFileSync("_fonts/mono400.subset.woff2").toString("base64");
+const FONT_MONO700 = readFileSync("_fonts/mono700.subset.woff2").toString("base64");
 const FF_MONO = `"Space Mono","Courier New",Consolas,monospace`;
 // Contact rows pakai sans yang lebih mudah dibaca; mono kecil terlalu tipis.
 const FF_SANS = `Inter,"Segoe UI",system-ui,-apple-system,sans-serif`;
@@ -278,20 +282,24 @@ function paneGithub() {
   s += `
   <text x="${x1}" y="${divY + 20}" font-family='${FF_MONO}' font-size="11" fill="${T.out}"><tspan fill="${T.amber}" font-weight="700">${contrib.total}</tspan> contributions · <tspan fill="${T.amber}" font-weight="700">${contrib.active}</tspan> active days</text>`;
 
-  // mini heatmap (semua warna dari palette token)
+  // mini heatmap: satu <path> per level → 5 node, bukan 336 <rect>.
   const cols = Math.min(48, contrib.cols);
   const cellSize = 5;
   const step = 7;
   const startWeek = Math.max(0, contrib.cols - cols);
   const gx = x1;
   const gy = divY + 28;
+  const heat = Array.from({ length: 5 }, () => "");
   for (let j = 0; j < cols; j++) {
     for (let d = 0; d < contrib.rows; d++) {
       const level = contrib.matrix[d][startWeek + j];
-      const fill = level === 0 ? "#16302a" : mix(T.deep, T.green, level / 4);
-      s += `<rect x="${gx + j * step}" y="${gy + d * step}" width="${cellSize}" height="${cellSize}" rx="1" fill="${fill}"/>`;
+      heat[level] += `M${gx + j * step} ${gy + d * step}h${cellSize}v${cellSize}h-${cellSize}z`;
     }
   }
+  heat.forEach((d, level) => {
+    if (!d) return;
+    s += `<path d="${d}" fill="${level === 0 ? "#16302a" : mix(T.deep, T.green, level / 4)}"/>`;
+  });
   s += `
   <text x="${p.x + p.w - 18}" y="${p.y + p.h - 8}" text-anchor="end" font-family='${FF_MONO}' font-size="9" fill="${T.dim}">${LAST}</text>`;
   return s;

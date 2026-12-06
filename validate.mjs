@@ -107,7 +107,9 @@ for (const a of anims) {
   if (!/repeatCount="indefinite"/.test(a)) fail("Every animation must loop (repeatCount=indefinite).");
 }
 const bytes = Buffer.byteLength(svg);
-if (bytes > 200 * 1024) fail(`SVG is ${Math.round(bytes / 1024)} KB; keep it under 200 KB for mobile.`);
+if (bytes > 150 * 1024) fail(`SVG is ${Math.round(bytes / 1024)} KB; keep it under 150 KB for mobile.`);
+const nodes = [...svg.matchAll(/<(?:path|rect|text|g|circle|line|ellipse|polygon|polyline|use)\b/g)].length;
+if (nodes > 500) fail(`SVG has ${nodes} drawable nodes; keep it under 500 for smooth rendering.`);
 
 /* ── visible copy ── */
 const textContent = [...svg.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)].map((m) => m[1].replace(/<[^>]*>/g, " ").replace(/&(?:amp|lt|gt|quot|apos);/g, " ").trim()).join(" ");
@@ -136,4 +138,4 @@ if (stack.length) fail(`Unclosed SVG tag: ${stack.at(-1)}`);
 console.log(`✓ data ${contrib.total} contributions · ${contrib.active} active days · best streak ${contrib.best} · current ${contrib.cur}`);
 console.log(`✓ repos ${repos.repos} · ${repos.stars}★ · ${repos.followers} followers · ${repos.tech.length} technologies`);
 console.log(`  tech: ${repos.tech.join(", ")}`);
-console.log(`✓ SVG 900x${height} · 4 panes, typewriter ${typeAnims.length} reveals, ${anims.length} animations, ${Math.round(bytes / 1024)} KB, loop ${loop}s, no filters · English-only text`);
+console.log(`✓ SVG 900x${height} · 4 panes, typewriter ${typeAnims.length} reveals, ${anims.length} animations, ${nodes} nodes, ${Math.round(bytes / 1024)} KB, loop ${loop}s, no filters · English-only text`);
