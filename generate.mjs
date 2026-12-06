@@ -143,11 +143,11 @@ function typeAnim(c) {
     vals.push(n * CW);
     keys.push(1);
   }
-  return `<animate attributeName="width" calcMode="discrete" dur="${T_LOOP}s" repeatCount="indefinite" keyTimes="${keys.join(";")}" values="${vals.join(";")}"/>`;
+  return `<animate attributeName="width" calcMode="discrete" dur="${T_LOOP}s" repeatCount="1" fill="freeze" keyTimes="${keys.join(";")}" values="${vals.join(";")}"/>`;
 }
 
 function popAnim(t) {
-  return `<animate attributeName="opacity" calcMode="discrete" dur="${T_LOOP}s" repeatCount="indefinite" keyTimes="0;${F(frac(t))};1" values="0;1;1"/>`;
+  return `<animate attributeName="opacity" calcMode="discrete" dur="${T_LOOP}s" repeatCount="1" fill="freeze" keyTimes="0;${F(frac(t))};1" values="0;1;1"/>`;
 }
 
 /* ─────────────────────── KURSOR ─────────────────────── */
@@ -184,9 +184,9 @@ cursorY.push(yFor(CMDS.at(-1)));
 cursorYk.push(1);
 
 const CURSOR = `<rect width="${CW}" height="15" rx="1" fill="${T.green}">
-      <animate attributeName="x" calcMode="discrete" dur="${T_LOOP}s" repeatCount="indefinite" keyTimes="${cursorXk.join(";")}" values="${cursorX.join(";")}"/>
-      <animate attributeName="y" calcMode="discrete" dur="${T_LOOP}s" repeatCount="indefinite" keyTimes="${cursorYk.join(";")}" values="${cursorY.join(";")}"/>
-      <animate attributeName="opacity" dur="1.1s" repeatCount="indefinite" values="1;0;1"/>
+      <animate attributeName="x" calcMode="discrete" dur="${T_LOOP}s" repeatCount="1" fill="freeze" keyTimes="${cursorXk.join(";")}" values="${cursorX.join(";")}"/>
+      <animate attributeName="y" calcMode="discrete" dur="${T_LOOP}s" repeatCount="1" fill="freeze" keyTimes="${cursorYk.join(";")}" values="${cursorY.join(";")}"/>
+      <animate attributeName="opacity" dur="1.1s" repeatCount="3" fill="freeze" values="1;0;1"/>
     </rect>`;
 
 /* ─────────────────────── FRAME PANE ─────────────────────── */
@@ -226,7 +226,7 @@ function paneProfile() {
   <text x="${ax}" y="${nameY}" font-family='${FF_MONO}' font-size="21" font-weight="700" fill="${T.name}">Krisna D. Cristian</text>
   <text x="${ax}" y="${nameY + 22}" font-family='${FF_MONO}' font-size="13" fill="${T.cyan}">@belliond</text>
   <circle cx="${p.x + p.w - 62}" cy="${nameY + 17}" r="3.5" fill="${T.green}">
-    <animate attributeName="opacity" dur="1.8s" repeatCount="indefinite" values="1;0.25;1"/>
+    <animate attributeName="opacity" dur="1.8s" repeatCount="2" fill="freeze" values="1;0.25;1"/>
   </circle>
   <text x="${p.x + p.w - 52}" y="${nameY + 22}" font-family='${FF_MONO}' font-size="11" fill="${T.out}">online</text>
   <text x="${ax}" y="${nameY + 46}" font-family='${FF_MONO}' font-size="12" fill="${T.out}">Informatics Engineering Student</text>

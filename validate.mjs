@@ -79,7 +79,7 @@ for (const name of repos.tech) {
 // Typewriter pane: tiga perintah dengan clipPath beranimasi (calcMode discrete).
 const clipIds = [...svg.matchAll(/<clipPath id="type-(\d+)"/g)].map((m) => +m[1]);
 if (clipIds.length !== 4 || clipIds.join() !== "0,1,2,3") fail(`Expected 4 typewriter clip paths; found ${clipIds.length}.`);
-const typeAnims = [...svg.matchAll(/<animate\b[^>]*attributeName="width"[^>]*calcMode="discrete"[^>]*dur="([\d.]+)s"[^>]*repeatCount="indefinite"[^>]*keyTimes="([^"]+)"[^>]*values="([^"]+)"\/>/g)];
+const typeAnims = [...svg.matchAll(/<animate\b[^>]*attributeName="width"[^>]*calcMode="discrete"[^>]*dur="([\d.]+)s"[^>]*repeatCount="1" fill="freeze"[^>]*keyTimes="([^"]+)"[^>]*values="([^"]+)"\/>/g)];
 if (typeAnims.length !== 4) fail(`Expected 4 typewriter reveals; found ${typeAnims.length}.`);
 const loop = typeAnims[0][1];
 if (!typeAnims.every((a) => a[1] === loop)) fail("Typewriter animations must share one loop duration.");
@@ -104,7 +104,9 @@ if (anims.length > 30) fail(`Too many animations (${anims.length}); keep the car
 if (anims.length < 10) fail(`Too few animations (${anims.length}); the card should type itself out.`);
 for (const a of anims) {
   if (!/\bdur="/.test(a)) fail("An animation is missing its dur.");
-  if (!/repeatCount="indefinite"/.test(a)) fail("Every animation must loop (repeatCount=indefinite).");
+  if (/repeatCount="indefinite"/.test(a)) fail("Animations must play once on open; looping is banned.");
+  if (!/repeatCount="[1-9]\d*"/.test(a)) fail("Every animation needs a finite repeatCount.");
+  if (!/fill="freeze"/.test(a)) fail("Every animation must freeze on its final frame.");
 }
 const bytes = Buffer.byteLength(svg);
 if (bytes > 150 * 1024) fail(`SVG is ${Math.round(bytes / 1024)} KB; keep it under 150 KB for mobile.`);
@@ -138,4 +140,4 @@ if (stack.length) fail(`Unclosed SVG tag: ${stack.at(-1)}`);
 console.log(`✓ data ${contrib.total} contributions · ${contrib.active} active days · best streak ${contrib.best} · current ${contrib.cur}`);
 console.log(`✓ repos ${repos.repos} · ${repos.stars}★ · ${repos.followers} followers · ${repos.tech.length} technologies`);
 console.log(`  tech: ${repos.tech.join(", ")}`);
-console.log(`✓ SVG 900x${height} · 4 panes, typewriter ${typeAnims.length} reveals, ${anims.length} animations, ${nodes} nodes, ${Math.round(bytes / 1024)} KB, loop ${loop}s, no filters · English-only text`);
+console.log(`✓ SVG 900x${height} · 4 panes, typewriter ${typeAnims.length} reveals, ${anims.length} animations, ${nodes} nodes, ${Math.round(bytes / 1024)} KB, one-shot ${loop}s, no filters · English-only text`);

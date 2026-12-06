@@ -12,10 +12,10 @@
     <stop offset="100%" stop-color="#66d9a4" stop-opacity="0"/>
   </radialGradient>
   <clipPath id="winClip"><rect x="30" y="30" width="840" height="560" rx="12"/></clipPath>
-  <clipPath id="type-0"><rect x="488.2" y="117" width="0" height="22"><animate attributeName="width" calcMode="discrete" dur="11s" repeatCount="indefinite" keyTimes="0;0.07273;0.08182;0.09091;0.1;0.10909;0.11818;1" values="0;8.1;16.2;24.3;32.4;40.5;48.6;48.599999999999994"/></rect></clipPath>
-    <clipPath id="type-1"><rect x="488.2" y="169" width="0" height="22"><animate attributeName="width" calcMode="discrete" dur="11s" repeatCount="indefinite" keyTimes="0;0.21364;0.22273;0.23182;0.24091;0.25;0.25909;0.26818;0.27727;0.28636;0.29545;0.30455;0.31364;0.32273;1" values="0;8.1;16.2;24.3;32.4;40.5;48.6;56.7;64.8;72.9;81;89.1;97.2;105.3;105.3"/></rect></clipPath>
-    <clipPath id="type-2"><rect x="488.2" y="221" width="0" height="22"><animate attributeName="width" calcMode="discrete" dur="11s" repeatCount="indefinite" keyTimes="0;0.41818;0.42727;0.43636;0.44545;0.45455;0.46364;0.47273;0.48182;0.49091;0.5;1" values="0;8.1;16.2;24.3;32.4;40.5;48.6;56.7;64.8;72.9;81;81"/></rect></clipPath>
-    <clipPath id="type-3"><rect x="488.2" y="273" width="0" height="22"><animate attributeName="width" calcMode="discrete" dur="11s" repeatCount="indefinite" keyTimes="0;0.59545;0.60455;0.61364;0.62273;0.63182;0.64091;0.65;0.65909;0.66818;0.67727;0.68636;0.69545;0.70455;0.71364;1" values="0;8.1;16.2;24.3;32.4;40.5;48.6;56.7;64.8;72.9;81;89.1;97.2;105.3;113.4;113.39999999999999"/></rect></clipPath>
+  <clipPath id="type-0"><rect x="488.2" y="117" width="0" height="22"><animate attributeName="width" calcMode="discrete" dur="11s" repeatCount="1" fill="freeze" keyTimes="0;0.07273;0.08182;0.09091;0.1;0.10909;0.11818;1" values="0;8.1;16.2;24.3;32.4;40.5;48.6;48.599999999999994"/></rect></clipPath>
+    <clipPath id="type-1"><rect x="488.2" y="169" width="0" height="22"><animate attributeName="width" calcMode="discrete" dur="11s" repeatCount="1" fill="freeze" keyTimes="0;0.21364;0.22273;0.23182;0.24091;0.25;0.25909;0.26818;0.27727;0.28636;0.29545;0.30455;0.31364;0.32273;1" values="0;8.1;16.2;24.3;32.4;40.5;48.6;56.7;64.8;72.9;81;89.1;97.2;105.3;105.3"/></rect></clipPath>
+    <clipPath id="type-2"><rect x="488.2" y="221" width="0" height="22"><animate attributeName="width" calcMode="discrete" dur="11s" repeatCount="1" fill="freeze" keyTimes="0;0.41818;0.42727;0.43636;0.44545;0.45455;0.46364;0.47273;0.48182;0.49091;0.5;1" values="0;8.1;16.2;24.3;32.4;40.5;48.6;56.7;64.8;72.9;81;81"/></rect></clipPath>
+    <clipPath id="type-3"><rect x="488.2" y="273" width="0" height="22"><animate attributeName="width" calcMode="discrete" dur="11s" repeatCount="1" fill="freeze" keyTimes="0;0.59545;0.60455;0.61364;0.62273;0.63182;0.64091;0.65;0.65909;0.66818;0.67727;0.68636;0.69545;0.70455;0.71364;1" values="0;8.1;16.2;24.3;32.4;40.5;48.6;56.7;64.8;72.9;81;89.1;97.2;105.3;113.4;113.39999999999999"/></rect></clipPath>
 </defs>
 
 <rect width="900" height="620" fill="#0a0f0d"/>
@@ -41,7 +41,7 @@
   <text x="64" y="138" font-family='"Space Mono","Courier New",Consolas,monospace' font-size="21" font-weight="700" fill="#eafff6">Krisna D. Cristian</text>
   <text x="64" y="160" font-family='"Space Mono","Courier New",Consolas,monospace' font-size="13" fill="#7fd6e6">@belliond</text>
   <circle cx="382" cy="155" r="3.5" fill="#66d9a4">
-    <animate attributeName="opacity" dur="1.8s" repeatCount="indefinite" values="1;0.25;1"/>
+    <animate attributeName="opacity" dur="1.8s" repeatCount="2" fill="freeze" values="1;0.25;1"/>
   </circle>
   <text x="392" y="160" font-family='"Space Mono","Courier New",Consolas,monospace' font-size="11" fill="#9fc4b6">online</text>
   <text x="64" y="184" font-family='"Space Mono","Courier New",Consolas,monospace' font-size="12" fill="#9fc4b6">Informatics Engineering Student</text>
@@ -62,18 +62,18 @@
   <line x1="456" y1="108" x2="856" y2="108" stroke="#22352d" stroke-width="1"/>
   <circle cx="469" cy="95" r="3" fill="#66d9a4"/>
   <text x="479" y="99.5" font-family='"Space Mono","Courier New",Consolas,monospace' font-size="10.5" fill="#6f9384" letter-spacing="0.8">1: zsh</text>
-  <text x="472" y="132" opacity="0" font-family='"Space Mono","Courier New",Consolas,monospace' font-size="13.5" font-weight="700" fill="#66d9a4">$<animate attributeName="opacity" calcMode="discrete" dur="11s" repeatCount="indefinite" keyTimes="0;0.06364;1" values="0;1;1"/></text>
+  <text x="472" y="132" opacity="0" font-family='"Space Mono","Courier New",Consolas,monospace' font-size="13.5" font-weight="700" fill="#66d9a4">$<animate attributeName="opacity" calcMode="discrete" dur="11s" repeatCount="1" fill="freeze" keyTimes="0;0.06364;1" values="0;1;1"/></text>
   <text x="488.2" y="132" clip-path="url(#type-0)" font-family='"Space Mono","Courier New",Consolas,monospace' font-size="13.5" textLength="48.60" lengthAdjust="spacingAndGlyphs" fill="#eafff6">whoami</text>
-  <text x="488.2" y="158" opacity="0" font-family='"Space Mono","Courier New",Consolas,monospace' font-size="13.5" font-weight="700" fill="#eafff6">krisna d. cristian<animate attributeName="opacity" calcMode="discrete" dur="11s" repeatCount="indefinite" keyTimes="0;0.14545;1" values="0;1;1"/></text>
-  <text x="472" y="184" opacity="0" font-family='"Space Mono","Courier New",Consolas,monospace' font-size="13.5" font-weight="700" fill="#66d9a4">$<animate attributeName="opacity" calcMode="discrete" dur="11s" repeatCount="indefinite" keyTimes="0;0.20455;1" values="0;1;1"/></text>
+  <text x="488.2" y="158" opacity="0" font-family='"Space Mono","Courier New",Consolas,monospace' font-size="13.5" font-weight="700" fill="#eafff6">krisna d. cristian<animate attributeName="opacity" calcMode="discrete" dur="11s" repeatCount="1" fill="freeze" keyTimes="0;0.14545;1" values="0;1;1"/></text>
+  <text x="472" y="184" opacity="0" font-family='"Space Mono","Courier New",Consolas,monospace' font-size="13.5" font-weight="700" fill="#66d9a4">$<animate attributeName="opacity" calcMode="discrete" dur="11s" repeatCount="1" fill="freeze" keyTimes="0;0.20455;1" values="0;1;1"/></text>
   <text x="488.2" y="184" clip-path="url(#type-1)" font-family='"Space Mono","Courier New",Consolas,monospace' font-size="13.5" textLength="105.30" lengthAdjust="spacingAndGlyphs" fill="#eafff6">cat focus.txt</text>
-  <text x="488.2" y="210" opacity="0" font-family='"Space Mono","Courier New",Consolas,monospace' font-size="13.5" font-weight="400" fill="#9fc4b6">web · ai · security<animate attributeName="opacity" calcMode="discrete" dur="11s" repeatCount="indefinite" keyTimes="0;0.35;1" values="0;1;1"/></text>
-  <text x="472" y="236" opacity="0" font-family='"Space Mono","Courier New",Consolas,monospace' font-size="13.5" font-weight="700" fill="#66d9a4">$<animate attributeName="opacity" calcMode="discrete" dur="11s" repeatCount="indefinite" keyTimes="0;0.40909;1" values="0;1;1"/></text>
+  <text x="488.2" y="210" opacity="0" font-family='"Space Mono","Courier New",Consolas,monospace' font-size="13.5" font-weight="400" fill="#9fc4b6">web · ai · security<animate attributeName="opacity" calcMode="discrete" dur="11s" repeatCount="1" fill="freeze" keyTimes="0;0.35;1" values="0;1;1"/></text>
+  <text x="472" y="236" opacity="0" font-family='"Space Mono","Courier New",Consolas,monospace' font-size="13.5" font-weight="700" fill="#66d9a4">$<animate attributeName="opacity" calcMode="discrete" dur="11s" repeatCount="1" fill="freeze" keyTimes="0;0.40909;1" values="0;1;1"/></text>
   <text x="488.2" y="236" clip-path="url(#type-2)" font-family='"Space Mono","Courier New",Consolas,monospace' font-size="13.5" textLength="81.00" lengthAdjust="spacingAndGlyphs" fill="#eafff6">git log -1</text>
-  <text x="488.2" y="262" opacity="0" font-family='"Space Mono","Courier New",Consolas,monospace' font-size="13.5" font-weight="400" fill="#9fc4b6">building in public · 2025<animate attributeName="opacity" calcMode="discrete" dur="11s" repeatCount="indefinite" keyTimes="0;0.52727;1" values="0;1;1"/></text>
-  <text x="472" y="288" opacity="0" font-family='"Space Mono","Courier New",Consolas,monospace' font-size="13.5" font-weight="700" fill="#66d9a4">$<animate attributeName="opacity" calcMode="discrete" dur="11s" repeatCount="indefinite" keyTimes="0;0.58636;1" values="0;1;1"/></text>
+  <text x="488.2" y="262" opacity="0" font-family='"Space Mono","Courier New",Consolas,monospace' font-size="13.5" font-weight="400" fill="#9fc4b6">building in public · 2025<animate attributeName="opacity" calcMode="discrete" dur="11s" repeatCount="1" fill="freeze" keyTimes="0;0.52727;1" values="0;1;1"/></text>
+  <text x="472" y="288" opacity="0" font-family='"Space Mono","Courier New",Consolas,monospace' font-size="13.5" font-weight="700" fill="#66d9a4">$<animate attributeName="opacity" calcMode="discrete" dur="11s" repeatCount="1" fill="freeze" keyTimes="0;0.58636;1" values="0;1;1"/></text>
   <text x="488.2" y="288" clip-path="url(#type-3)" font-family='"Space Mono","Courier New",Consolas,monospace' font-size="13.5" textLength="113.40" lengthAdjust="spacingAndGlyphs" fill="#eafff6">cat status.txt</text>
-  <text x="488.2" y="314" opacity="0" font-family='"Space Mono","Courier New",Consolas,monospace' font-size="13.5" font-weight="400" fill="#9fc4b6">open to collaborate<animate attributeName="opacity" calcMode="discrete" dur="11s" repeatCount="indefinite" keyTimes="0;0.74091;1" values="0;1;1"/></text>
+  <text x="488.2" y="314" opacity="0" font-family='"Space Mono","Courier New",Consolas,monospace' font-size="13.5" font-weight="400" fill="#9fc4b6">open to collaborate<animate attributeName="opacity" calcMode="discrete" dur="11s" repeatCount="1" fill="freeze" keyTimes="0;0.74091;1" values="0;1;1"/></text>
 
   <rect x="44" y="335" width="400" height="241" rx="8" fill="#0e1714" stroke="#22352d" stroke-width="1"/>
   <path d="M44,361 V343 Q44,335 52,335 H436 Q444,335 444,343 V361 Z" fill="#13211b"/>
@@ -161,9 +161,9 @@
   </g>
   <text x="702.50" y="559.00" text-anchor="middle" font-family='"Space Mono","Courier New",Consolas,monospace' font-size="9.5" fill="#9fc4b6">Supabase</text>
   <rect width="8.1" height="15" rx="1" fill="#66d9a4">
-      <animate attributeName="x" calcMode="discrete" dur="11s" repeatCount="indefinite" keyTimes="0;0.06364;0.07273;0.08182;0.09091;0.1;0.10909;0.11818;0.20455;0.21364;0.22273;0.23182;0.24091;0.25;0.25909;0.26818;0.27727;0.28636;0.29545;0.30455;0.31364;0.32273;0.40909;0.41818;0.42727;0.43636;0.44545;0.45455;0.46364;0.47273;0.48182;0.49091;0.5;0.58636;0.59545;0.60455;0.61364;0.62273;0.63182;0.64091;0.65;0.65909;0.66818;0.67727;0.68636;0.69545;0.70455;0.71364;1" values="488.2;488.2;496.3;504.4;512.5;520.6;528.7;536.8;488.2;496.3;504.4;512.5;520.6;528.7;536.8;544.9;553;561.1;569.2;577.3;585.4;593.5;488.2;496.3;504.4;512.5;520.6;528.7;536.8;544.9;553;561.1;569.2;488.2;496.3;504.4;512.5;520.6;528.7;536.8;544.9;553;561.1;569.2;577.3;585.4;593.5;601.6;601.6"/>
-      <animate attributeName="y" calcMode="discrete" dur="11s" repeatCount="indefinite" keyTimes="0;0.06364;0.20455;0.40909;0.58636;1" values="120;120;172;224;276;276"/>
-      <animate attributeName="opacity" dur="1.1s" repeatCount="indefinite" values="1;0;1"/>
+      <animate attributeName="x" calcMode="discrete" dur="11s" repeatCount="1" fill="freeze" keyTimes="0;0.06364;0.07273;0.08182;0.09091;0.1;0.10909;0.11818;0.20455;0.21364;0.22273;0.23182;0.24091;0.25;0.25909;0.26818;0.27727;0.28636;0.29545;0.30455;0.31364;0.32273;0.40909;0.41818;0.42727;0.43636;0.44545;0.45455;0.46364;0.47273;0.48182;0.49091;0.5;0.58636;0.59545;0.60455;0.61364;0.62273;0.63182;0.64091;0.65;0.65909;0.66818;0.67727;0.68636;0.69545;0.70455;0.71364;1" values="488.2;488.2;496.3;504.4;512.5;520.6;528.7;536.8;488.2;496.3;504.4;512.5;520.6;528.7;536.8;544.9;553;561.1;569.2;577.3;585.4;593.5;488.2;496.3;504.4;512.5;520.6;528.7;536.8;544.9;553;561.1;569.2;488.2;496.3;504.4;512.5;520.6;528.7;536.8;544.9;553;561.1;569.2;577.3;585.4;593.5;601.6;601.6"/>
+      <animate attributeName="y" calcMode="discrete" dur="11s" repeatCount="1" fill="freeze" keyTimes="0;0.06364;0.20455;0.40909;0.58636;1" values="120;120;172;224;276;276"/>
+      <animate attributeName="opacity" dur="1.1s" repeatCount="3" fill="freeze" values="1;0;1"/>
     </rect>
 </g>
 
