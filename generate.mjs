@@ -23,6 +23,8 @@ const repos = JSON.parse(readFileSync("repos.json", "utf8"));
 const FONT_MONO400 = readFileSync("_fonts/mono400.woff2").toString("base64");
 const FONT_MONO700 = readFileSync("_fonts/mono700.woff2").toString("base64");
 const FF_MONO = `"Space Mono","Courier New",Consolas,monospace`;
+// Contact rows pakai sans yang lebih mudah dibaca; mono kecil terlalu tipis.
+const FF_SANS = `Inter,"Segoe UI",system-ui,-apple-system,sans-serif`;
 const esc = (s) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -208,7 +210,7 @@ function contactRow(x, y, iconName, label) {
   const scale = size / 24;
   return `
   <g transform="translate(${x},${y - 11}) scale(${scale})"><path d="${icon.d}" fill="${icon.color}"/></g>
-  <text x="${x + 22}" y="${y}" font-family='${FF_MONO}' font-size="11.5" fill="${T.out}">${esc(label)}</text>`;
+  <text x="${x + 22}" y="${y}" font-family='${FF_SANS}' font-size="12.5" font-weight="600" fill="${T.text}">${esc(label)}</text>`;
 }
 
 function paneProfile() {
