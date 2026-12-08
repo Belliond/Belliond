@@ -779,7 +779,7 @@
   "total": 335,
   "active": 32,
   "best": 8,
-  "cur": 8,
+  "cur": 0,
   "cells": [
     {
       "date": "2025-12-07",
@@ -3708,6 +3708,14 @@
       "level": 4,
       "id": "contribution-day-component-1-52",
       "count": 27
+    },
+    {
+      "date": "2026-12-08",
+      "dow": 2,
+      "week": 52,
+      "level": 0,
+      "id": "contribution-day-component-2-52",
+      "count": 0
     }
   ]
 }
