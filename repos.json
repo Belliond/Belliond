@@ -10,17 +10,17 @@
   "tech": [
     "JavaScript",
     "Python",
+    "HTML",
+    "CSS",
     "GitHub Actions",
     "LaTeX",
-    "CSS",
-    "HTML",
     "Kotlin",
     "Jupyter",
     "Go",
     "PostgreSQL",
     "C#",
-    "Android",
     "TensorFlow",
+    "Android",
     "Supabase"
   ]
 }
