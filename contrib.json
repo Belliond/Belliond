@@ -56,7 +56,7 @@
       1,
       0,
       4,
-      1
+      2
     ],
     [
       0,
@@ -443,7 +443,7 @@
       2,
       0,
       48,
-      2
+      23
     ],
     [
       0,
@@ -772,11 +772,11 @@
       6,
       0,
       70,
-      37,
+      49,
       0
     ]
   ],
-  "total": 587,
+  "total": 620,
   "active": 37,
   "best": 10,
   "cur": 3,
@@ -3691,15 +3691,15 @@
       "week": 51,
       "level": 4,
       "id": "contribution-day-component-6-51",
-      "count": 37
+      "count": 49
     },
     {
       "date": "2026-12-13",
       "dow": 0,
       "week": 52,
-      "level": 1,
+      "level": 2,
       "id": "contribution-day-component-0-52",
-      "count": 2
+      "count": 23
     }
   ]
 }
