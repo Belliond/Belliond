@@ -1,7 +1,7 @@
 {
   "user": "Belliond",
   "name": "Krisna D. Cristian",
-  "repos": 7,
+  "repos": 8,
   "stars": 3,
   "forks": 0,
   "followers": 4,
@@ -17,8 +17,10 @@
     "Kotlin",
     "Go",
     "Jupyter",
+    "Rust",
     "PostgreSQL",
     "C#",
+    "Slint",
     "TensorFlow",
     "Android",
     "Supabase"

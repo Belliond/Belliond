@@ -498,7 +498,7 @@
       2,
       46,
       0,
-      1
+      4
     ],
     [
       0,
@@ -776,7 +776,7 @@
       0
     ]
   ],
-  "total": 648,
+  "total": 651,
   "active": 42,
   "best": 10,
   "cur": 5,
@@ -3707,7 +3707,7 @@
       "week": 52,
       "level": 1,
       "id": "contribution-day-component-1-52",
-      "count": 1
+      "count": 4
     }
   ]
 }
