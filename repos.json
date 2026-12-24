@@ -21,8 +21,8 @@
     "PostgreSQL",
     "C#",
     "Slint",
-    "TensorFlow",
     "Android",
+    "TensorFlow",
     "Supabase"
   ]
 }
